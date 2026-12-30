@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "discord",
   "display_name": "Discord, read only (discord)",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Read the servers, channels and messages your own Discord bot can see, through the open-source discord CLI. It cannot send anything.",
   "long_description": "Ask Claude what was said in a channel and when. Three read-only tools: discord_servers, discord_channels and discord_messages. They read what your own bot can see, and no tool can send, edit, delete or moderate anything, because a model reads text here that anyone in a channel wrote. You need a bot of your own, invited to the server, with the View Channel and Read Message History permissions and Discord's Message Content intent: without that intent most messages come back empty. Your bot token is kept in Claude Desktop's settings and sent only to Discord's API. What the tools return goes to Claude as part of your conversation, including other people's messages, so read only servers where that is acceptable. Attachment links are signed and stay out of every result. Unofficial; not affiliated with or endorsed by Discord.",
   "author": {

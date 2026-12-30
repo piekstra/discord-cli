@@ -231,19 +231,39 @@ fn tool_err(e: CliError) -> ToolError {
              ${SOURCES_ENV}"
         ));
     }
-    match e {
-        CliError::NotFound(m) => ToolError::not_found(m).with_fix(format!(
+    // A keychain failure carries a reason since cli-common v0.56.0, which hides it from a
+    // pattern on the plain variant: look under it, and at the reasons that mean the keychain
+    // did not give the token, whatever the kind.
+    if matches!(e.base(), CliError::Keychain(_)) || e.key_not_given() {
+        return ToolError::other("the keychain could not be used").with_fix(keychain_fix(reason));
+    }
+    match e.base() {
+        CliError::NotFound(m) => ToolError::not_found(m.clone()).with_fix(format!(
             "Call {SERVERS_TOOL} and {CHANNELS_TOOL} for what the bot can see, then call again"
         )),
-        CliError::Keychain(_) => ToolError::other("the keychain could not be used").with_fix(
-            if cfg!(target_os = "macos") {
-                "Ask the user to allow `discord` in the keychain prompt, or in Keychain Access, \
-                 then call the tool again"
-            } else {
-                "Ask the user to unlock or start their desktop keyring, then call the tool again"
-            },
-        ),
-        other => other.into(),
+        _ => e.into(),
+    }
+}
+
+/// What the user does about a keychain that did not give the token. Neither a dialog left
+/// unanswered nor a keychain out of reach lost anything, so neither asks for a new sign-in.
+fn keychain_fix(reason: Option<Reason>) -> &'static str {
+    match reason {
+        Some(Reason::KeychainUnreachable) => {
+            "Nothing stored is lost: this server's process cannot reach the keychain, as happens \
+             when it outlived the login session it started in. Ask the user to restart the MCP \
+             server from their current session, then call again. Do not ask them to sign in again"
+        }
+        Some(Reason::KeyNotRead) if cfg!(target_os = "macos") => {
+            "Nothing stored is lost: ask the user to answer the keychain's dialog on this \
+             server's computer with Always Allow, or to allow `discord` in Keychain Access, then \
+             call again. Do not ask them to sign in again"
+        }
+        _ if cfg!(target_os = "macos") => {
+            "Ask the user to allow `discord` in the keychain prompt, or in Keychain Access, then \
+             call the tool again"
+        }
+        _ => "Ask the user to unlock or start their desktop keyring, then call the tool again",
     }
 }
 

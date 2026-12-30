@@ -656,6 +656,40 @@ fn no_keychain_text_reaches_the_model() {
     assert!(!text.contains("piekstra.discord"), "{text}");
 }
 
+/// A read the keychain did not give has a reason since cli-common v0.56.0. It is still a
+/// keychain failure to the model, with no item named, and asks for no new sign-in.
+#[test]
+fn a_key_not_read_names_no_item_and_asks_for_no_sign_in() {
+    let t = DiscordTools::new(Canned {
+        failure: Some(
+            CliError::Keychain("reading piekstra.discord/bot-token: denied".into())
+                .because(Reason::KeyNotRead),
+        ),
+        ..Canned::new()
+    });
+    let text = error_text(&call(&t, SERVERS_TOOL, json!({})));
+    assert!(text.contains("keychain"), "{text}");
+    assert!(text.contains("Nothing stored is lost"), "{text}");
+    assert!(!text.contains("bot-token"), "{text}");
+    assert!(!text.contains("piekstra.discord"), "{text}");
+    assert!(!text.contains("auth login"), "{text}");
+}
+
+/// A server that outlived its login session is told to restart, not to sign in.
+#[test]
+fn an_unreachable_keychain_asks_for_a_restart() {
+    let t = DiscordTools::new(Canned {
+        failure: Some(
+            CliError::Upstream("the keychain cannot be reached".into())
+                .because(Reason::KeychainUnreachable),
+        ),
+        ..Canned::new()
+    });
+    let text = error_text(&call(&t, SERVERS_TOOL, json!({})));
+    assert!(text.contains("restart the MCP server"), "{text}");
+    assert!(!text.contains("auth login"), "{text}");
+}
+
 #[test]
 fn an_answer_that_is_not_a_list_is_upstream() {
     let t = DiscordTools::new(Canned {

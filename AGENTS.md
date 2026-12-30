@@ -101,7 +101,7 @@ global `--json`, canonical DTOs (`auth-status/v1`, `self-update/v1`,
 
 - **Don't fork shared behavior.** Error/exit-code handling, output rendering,
   keychain secrets, config storage, and self-update come from the `pk-cli-*`
-  crates (tag-pinned git deps on cli-common, currently **v0.28.0**). If you need a change there — or
+  crates (tag-pinned git deps on cli-common, currently **v0.60.0**). If you need a change there — or
   you're writing anything reusable across the family CLIs — add it to
   cli-common, cut a tag, and bump the pin here. Never copy shared code into
   this repo.

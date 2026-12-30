@@ -259,6 +259,10 @@ fn keychain_fix(reason: Option<Reason>) -> &'static str {
              server's computer with Always Allow, or to allow `discord` in Keychain Access, then \
              call again. Do not ask them to sign in again"
         }
+        Some(Reason::KeyNotRead) => {
+            "Nothing stored is lost: ask the user to unlock or start their desktop keyring, then \
+             call again. Do not ask them to sign in again"
+        }
         _ if cfg!(target_os = "macos") => {
             "Ask the user to allow `discord` in the keychain prompt, or in Keychain Access, then \
              call the tool again"

@@ -56,8 +56,9 @@ audit:
 verify: fmt-check lint test smoke
 	@echo "verify ok"
 
-# Debug build re-signed with the stable pk-cli-codesign identity so macOS
-# keychain "Always Allow" grants survive rebuilds (see cli-common/scripts).
+# Debug build re-signed with a stable identity (Apple Development when the
+# keychain has one, else pk-cli-codesign) so macOS keychain "Always Allow"
+# grants survive rebuilds (see cli-common/scripts).
 dev: SIGN_TARGET = target/debug/$(BIN)
 dev:
 	cargo build
@@ -65,7 +66,7 @@ dev:
 
 # `cargo install` ad-hoc signs, giving the binary a new code identity every
 # time. macOS scopes keychain "Always Allow" grants to that identity, so an
-# unsigned reinstall silently revokes them. Re-signing with the stable shared
+# unsigned reinstall silently revokes them. Re-signing with the same stable
 # identity keeps one grant valid across every future install.
 install: SIGN_TARGET = $${CARGO_INSTALL_ROOT:-$$HOME/.cargo}/bin/$(BIN)
 install:
